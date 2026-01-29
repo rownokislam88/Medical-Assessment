@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Assessment Form 7B</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
+        
+        body {
+            font-family: 'Courier Prime', monospace;
+            background-color: #e5e5e5;
+            color: #1f2937;
+        }
+
+        .header-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .handwritten {
+            font-family: 'Permanent Marker', cursive;
+            transform: rotate(-2deg);
+        }
+
+        .paper-shadow {
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Medical Grid Lines */
+        .med-grid {
+            background-image: 
+                linear-gradient(#d1d5db 1px, transparent 1px),
+                linear-gradient(90deg, #d1d5db 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Input styling */
+        .med-input {
+            border: none;
+            border-bottom: 2px solid #6b7280;
+            background: transparent;
+            padding: 4px;
+            width: 100%;
+            font-family: 'Courier Prime', monospace;
+            transition: border-color 0.3s;
+        }
+        .med-input:focus {
+            outline: none;
+            border-bottom-color: #000;
+            background-color: rgba(0,0,0,0.05);
+        }
+
+        /* Checkbox Styling */
+        .med-checkbox {
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #374151;
+            background-color: white;
+            position: relative;
+            cursor: pointer;
+        }
+        .med-checkbox:checked {
+            background-color: #374151;
+        }
+        .med-checkbox:checked::after {
+            content: 'X';
+            color: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* Button Styling */
+        .submit-btn {
+            background-color: #1f2937;
+            color: white;
+            border: 2px solid #1f2937;
+            padding: 12px 24px;
+            font-weight: bold;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .submit-btn:hover {
+            background-color: #374151;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        /* Stamp Animation */
+        @keyframes stamp-slam {
+            0% { transform: scale(3) rotate(15deg); opacity: 0; }
+            50% { transform: scale(0.9) rotate(-5deg); opacity: 1; }
+            70% { transform: scale(1.1) rotate(-5deg); }
+            100% { transform: scale(1) rotate(-12deg); opacity: 0.8; }
+        }
+        .stamp-animate {
+            animation: stamp-slam 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Print Optimization */
+        @media print {
+            @page { margin: 0.5cm; size: auto; }
+            body { 
+                background: white; 
+                -webkit-print-color-adjust: exact !important; 
+                print-color-adjust: exact !important; 
+            }
+            
+            /* Hide UI elements */
+            #intake-form, .no-print, .submit-btn { display: none !important; }
+            
+            /* Prescription Page Container */
+            #prescription-page { 
+                position: static !important; 
+                z-index: 9999;
+                display: block !important; 
+                overflow: visible !important;
+                background: white !important;
+                width: 100% !important;
+                height: auto !important;
+                padding: 0 !important;
+                inset: auto !important;
+            }
+
+            /* The Paper Card inside */
+            #prescription-page > div {
+                max-width: 100% !important;
+                width: 100% !important;
+                box-shadow: none !important;
+                border: 4px solid black !important;
+                margin: 0 !important;
+                background-image: none !important; /* No texture */
+                background-color: white !important;
+                padding: 1rem !important;
+                min-height: auto !important;
+            }
+
+            /* Watermark */
+            .fa-biohazard {
+                opacity: 0.05 !important;
+                color: black !important;
+            }
+
+            /* Stamp Fixes */
+            #rx-stamp {
+                opacity: 1 !important;
+                animation: none !important;
+                transform: translate(-50%, -50%) rotate(-12deg) scale(1) !important;
+                border-width: 8px !important;
+            }
+
+            /* Ensure text colors print correctly */
+            h1, h2, h3, p, li, span, div { color: black; } /* Default fallback */
+            
+            .text-red-600, .text-red-700 { color: #dc2626 !important; }
+            .text-green-600, .text-green-700 { color: #16a34a !important; }
+            .text-blue-600 { color: #2563eb !important; }
+            .text-amber-500, .text-amber-600 { color: #d97706 !important; }
+            .text-purple-600 { color: #9333ea !important; }
+            .text-pink-600 { color: #db2777 !important; }
+            .text-orange-600 { color: #ea580c !important; }
+            .text-gray-900 { color: #000 !important; }
+            
+            /* Borders */
+            .border-gray-900, .border-gray-800 { border-color: black !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 med-grid">
+
+    <!-- FORM PAGE -->
+    <div id="intake-form" class="max-w-2xl w-full bg-[#fdfbf7] p-8 paper-shadow border-4 border-gray-800 relative transition-opacity duration-500">
+        
+        <!-- Header -->
+        <div class="border-b-4 border-gray-900 pb-6 mb-8 flex justify-between items-start">
+            <div>
+                <h1 class="text-3xl font-black header-font tracking-tighter">CLINICAL INTAKE FORM</h1>
+                <p class="text-sm font-bold text-gray-600 uppercase tracking-widest">Department of Online Pathology</p>
+                <p class="text-xs text-red-600 font-bold mt-1">CONFIDENTIAL // REF: 7B-BRAINROT</p>
+            </div>
+            <div class="text-right">
+                <div class="border-2 border-gray-800 p-2 inline-block bg-white transform rotate-2">
+                    <p class="text-xs font-bold uppercase">Date</p>
+                    <p class="text-lg font-bold">TODAY</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 0: DEMOGRAPHICS -->
+        <div class="mb-8 bg-white p-6 border-2 border-gray-800 shadow-sm relative overflow-hidden">
+            <!-- Medical Tape Effect -->
+            <div class="absolute top-0 right-0 bg-gray-200 text-gray-400 text-[0.6rem] px-2 py-1 font-mono transform rotate-0 border-b border-l border-gray-300">
+                FORM-7B // REV. 4
+            </div>
+
+            <h2 class="text-sm font-black bg-gray-900 text-white inline-block px-3 py-1 mb-6 uppercase -ml-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.3)] transform -rotate-1">I. Patient Demographics</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                <!-- Patient Name -->
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold uppercase mb-1 tracking-wider text-gray-500">Patient Legal Name</label>
+                    <input type="text" id="patientName" class="med-input font-bold text-xl uppercase tracking-widest text-gray-900 placeholder-gray-300" placeholder="LAST, FIRST M.">
+                </div>
+
+                <!-- Age -->
+                <div>
+                    <label class="block text-xs font-bold uppercase mb-1 tracking-wider text-gray-500">Age Bracket</label>
+                    <div class="relative">
+                        <select id="age" class="med-input bg-transparent w-full font-bold text-gray-800 appearance-none cursor-pointer">
+                            <option value="">-- Select Age --</option>
+                            <option value="squeaker">Under 13 (Squeaker)</option>
+                            <option value="teen">13 - 19 (Zoomer)</option>
+                            <option value="prime">20 - 29 (Prime/Washed)</option>
+                            <option value="boomer">30+ (Geriatric/Ancient)</option>
+                        </select>
+                        <i class="fas fa-chevron-down absolute right-0 top-1 text-gray-400 pointer-events-none text-xs"></i>
+                    </div>
+                </div>
+
+                <!-- Marital Status -->
+                <div>
+                    <label class="block text-xs font-bold uppercase mb-1 tracking-wider text-gray-500">Marital Status</label>
+                    <div class="relative">
+                        <select id="marital" class="med-input bg-transparent w-full font-bold text-gray-800 appearance-none cursor-pointer">
+                            <option value="">-- Select Status --</option>
+                            <option value="single">Single (Lonely)</option>
+                            <option value="dating">In a Relationship (Simp)</option>
+                            <option value="married">Married (Chain & Ball)</option>
+                            <option value="divorced">Divorced (Free)</option>
+                            <option value="complicated">It's Complicated</option>
+                            <option value="ai">Dating an AI (Replika)</option>
+                        </select>
+                        <i class="fas fa-chevron-down absolute right-0 top-1 text-gray-400 pointer-events-none text-xs"></i>
+                    </div>
+                </div>
+
+                <!-- Profession -->
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold uppercase mb-1 tracking-wider text-gray-500">Occupational Status</label>
+                    <div class="relative">
+                        <select id="profession" class="med-input bg-transparent w-full font-bold text-gray-800 appearance-none cursor-pointer">
+                            <option value="">-- Select Occupation --</option>
+                            <option value="student">Student (Drowning)</option>
+                            <option value="employed">Employed (Corporate Drone)</option>
+                            <option value="freelancer">Freelancer (Unemployed w/ extra steps)</option>
+                            <option value="unemployed">Unemployed (Full-time Gamer)</option>
+                            <option value="streamer">Streamer (0 Viewers)</option>
+                            <option value="crypto">Crypto Investor (Gambler)</option>
+                            <option value="parent">Stay-at-home Parent</option>
+                        </select>
+                        <i class="fas fa-chevron-down absolute right-0 top-1 text-gray-400 pointer-events-none text-xs"></i>
+                    </div>
+                </div>
+
+                <!-- Gender -->
+                <div class="md:col-span-2 pt-2 border-t border-dashed border-gray-300">
+                    <label class="block text-xs font-bold uppercase mb-3 tracking-wider text-gray-500">Gender Identity</label>
+                    <div class="flex flex-col space-y-3">
+                        <div class="flex flex-wrap gap-6">
+                            <label class="flex items-center space-x-2 cursor-pointer group">
+                                <input type="radio" name="gender" value="male" class="med-checkbox"> 
+                                <span class="group-hover:text-blue-600 transition-colors font-bold text-sm">Male</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer group">
+                                <input type="radio" name="gender" value="female" class="med-checkbox"> 
+                                <span class="group-hover:text-pink-600 transition-colors font-bold text-sm">Female</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer group">
+                                <input type="radio" name="gender" value="other" id="gender-other" class="med-checkbox"> 
+                                <span class="group-hover:text-purple-600 transition-colors font-bold text-sm">Prefer not to say</span>
+                            </label>
+                        </div>
+                        
+                        <!-- Reason Checkboxes -->
+                        <div id="other-gender-options" class="hidden mt-3 border-2 border-red-200 bg-red-50 p-4 rounded-sm relative">
+                            <div class="absolute -top-3 left-4 bg-red-100 text-red-800 text-[0.6rem] px-2 font-bold uppercase border border-red-200">
+                                REQUIRED: DISCLOSURE
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-1">
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="checkbox" class="med-checkbox w-4 h-4 gender-reason" value="pussy">
+                                    <span class="text-xs font-bold text-gray-800">I am a pussy</span>
+                                </label>
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="checkbox" class="med-checkbox w-4 h-4 gender-reason" value="closet">
+                                    <span class="text-xs font-bold text-gray-800">I am still in the closet</span>
+                                </label>
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="checkbox" class="med-checkbox w-4 h-4 gender-reason" value="glitch">
+                                    <span class="text-xs font-bold text-gray-800">I identify as a texture glitch</span>
+                                </label>
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="checkbox" class="med-checkbox w-4 h-4 gender-reason" value="psyop">
+                                    <span class="text-xs font-bold text-gray-800">I am a Government Psyop</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 1: POSITIVE TRAITS -->
+        <div class="mb-8 bg-white p-6 border-2 border-gray-800 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-gray-200 text-gray-400 text-[0.6rem] px-2 py-1 font-mono border-b border-l border-gray-300">
+                INTAKE // SEC. 2
+            </div>
+            
+            <h2 class="text-sm font-black bg-gray-900 text-white inline-block px-3 py-1 mb-6 uppercase -ml-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.3)] transform -rotate-1">II. History & Habits</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-100 p-3 border-b-2 border-gray-200 transition-colors group relative">
+                    <input type="checkbox" id="stable" class="med-checkbox">
+                    <span class="font-bold text-gray-600 group-hover:text-black">Mentally Stable</span>
+                    <div class="absolute bottom-full left-0 mb-2 w-64 bg-gray-900 text-white text-xs p-2 rounded shadow-lg hidden group-hover:block z-50 pointer-events-none">
+                        Subject exhibits no signs of tilting, rage-quitting, or keyboard destruction.
+                        <div class="absolute top-full left-4 -mt-1 border-4 border-transparent border-t-gray-900"></div>
+                    </div>
+                </label>
+                <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-100 p-3 border-b-2 border-gray-200 transition-colors group relative">
+                    <input type="checkbox" id="notRacist" class="med-checkbox">
+                    <span class="font-bold text-gray-600 group-hover:text-black">No Racial Prejudice</span>
+                    <div class="absolute bottom-full left-0 mb-2 w-64 bg-gray-900 text-white text-xs p-2 rounded shadow-lg hidden group-hover:block z-50 pointer-events-none">
+                        Subject maintains composure and avoids discriminatory language in voice chat.
+                        <div class="absolute top-full left-4 -mt-1 border-4 border-transparent border-t-gray-900"></div>
+                    </div>
+                </label>
+                <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-100 p-3 border-b-2 border-gray-200 transition-colors group relative">
+                    <input type="checkbox" id="grass" class="med-checkbox">
+                    <span class="font-bold text-gray-600 group-hover:text-black">Regular Outdoor Exposure</span>
+                    <div class="absolute bottom-full left-0 mb-2 w-64 bg-gray-900 text-white text-xs p-2 rounded shadow-lg hidden group-hover:block z-50 pointer-events-none">
+                        Subject physically leaves domicile to interact with organic matter (grass).
+                        <div class="absolute top-full left-4 -mt-1 border-4 border-transparent border-t-gray-900"></div>
+                    </div>
+                </label>
+                <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-100 p-3 border-b-2 border-gray-200 transition-colors group relative">
+                    <input type="checkbox" id="hygiene" class="med-checkbox">
+                    <span class="font-bold text-gray-600 group-hover:text-black">Maintains Hygiene</span>
+                    <div class="absolute bottom-full left-0 mb-2 w-64 bg-gray-900 text-white text-xs p-2 rounded shadow-lg hidden group-hover:block z-50 pointer-events-none">
+                        Subject showers daily and does not rely solely on body spray.
+                        <div class="absolute top-full left-4 -mt-1 border-4 border-transparent border-t-gray-900"></div>
+                    </div>
+                </label>
+                <label class="flex items-center space-x-3 cursor-pointer hover:bg-gray-100 p-3 border-b-2 border-gray-200 transition-colors group relative">
+                    <input type="checkbox" id="sleep" class="med-checkbox">
+                    <span class="font-bold text-gray-600 group-hover:text-black">Circadian Rhythm Normal</span>
+                    <div class="absolute bottom-full left-0 mb-2 w-64 bg-gray-900 text-white text-xs p-2 rounded shadow-lg hidden group-hover:block z-50 pointer-events-none">
+                        Subject sleeps at night (darkness) and is awake during the day (sunlight).
+                        <div class="absolute top-full left-4 -mt-1 border-4 border-transparent border-t-gray-900"></div>
+                    </div>
+                </label>
+
+                <!-- Sports -->
+                <div class="col-span-1 md:col-span-2 mt-4 pt-4 border-t-2 border-dashed border-gray-300">
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 w-full hover:bg-green-50 transition-colors relative group">
+                        <input type="checkbox" id="sports" class="med-checkbox">
+                        <span class="font-black text-gray-800 uppercase tracking-widest text-sm">Participates in Athletics</span>
+                        <div class="absolute bottom-full left-0 mb-2 w-64 bg-gray-900 text-white text-xs p-2 rounded shadow-lg hidden group-hover:block z-50 pointer-events-none">
+                            Subject engages in physical exertion requiring actual movement, not just E-Sports.
+                            <div class="absolute top-full left-4 -mt-1 border-4 border-transparent border-t-gray-900"></div>
+                        </div>
+                    </label>
+                    <div id="sports-options" class="hidden ml-8 mt-3 grid grid-cols-2 gap-3">
+                        <label class="flex items-center space-x-2"><input type="checkbox" id="cricket" class="med-checkbox w-4 h-4"> <span class="text-xs font-bold text-gray-600">Cricket</span></label>
+                        <label class="flex items-center space-x-2"><input type="checkbox" id="football" class="med-checkbox w-4 h-4"> <span class="text-xs font-bold text-gray-600">Football</span></label>
+                        <label class="flex items-center space-x-2"><input type="checkbox" id="track" class="med-checkbox w-4 h-4"> <span class="text-xs font-bold text-gray-600">Track & Field</span></label>
+                        <label class="flex items-center space-x-2"><input type="checkbox" id="martialArts" class="med-checkbox w-4 h-4"> <span class="text-xs font-bold text-gray-600">Martial Arts</span></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: PATHOLOGY -->
+        <div class="mb-8 bg-white p-6 border-2 border-gray-800 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-gray-200 text-gray-400 text-[0.6rem] px-2 py-1 font-mono border-b border-l border-gray-300">
+                INTAKE // SEC. 3
+            </div>
+
+            <h2 class="text-sm font-black bg-gray-900 text-white inline-block px-3 py-1 mb-6 uppercase -ml-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.3)] transform -rotate-1">III. Observed Pathologies</h2>
+            <p class="text-xs text-gray-500 mb-6 italic border-l-4 border-gray-300 pl-2">Select any active gaming addictions. If none, leave blank.</p>
+            
+            <div class="space-y-6">
+                <!-- R6 -->
+                <div class="border-2 border-gray-800 p-5 relative hover:shadow-[4px_4px_0px_0px_rgba(239,68,68,1)] transition-all duration-200">
+                    <label class="flex items-center space-x-3 cursor-pointer mb-4">
+                        <input type="checkbox" id="r6" class="med-checkbox transform scale-125">
+                        <span class="font-black text-xl tracking-tight">RAINBOW SIX: SIEGE</span>
+                    </label>
+                    <div id="r6-details" class="hidden pl-4 space-y-4 border-l-4 border-red-500 ml-2">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="text" id="r6-ign" class="med-input font-bold uppercase placeholder-gray-400" placeholder="IGN...">
+                            <select id="r6-rank" class="med-input font-bold uppercase cursor-pointer">
+                                <option value="none">-- Select Rank --</option>
+                                <option value="low">Copper / Bronze</option>
+                                <option value="mid">Silver / Gold</option>
+                                <option value="high">Platinum / Emerald</option>
+                                <option value="top">Diamond / Champ</option>
+                            </select>
+                        </div>
+                        <label class="flex items-center space-x-2 font-bold text-xs uppercase tracking-wide text-gray-600">
+                            <input type="checkbox" id="r6-casual" class="med-checkbox w-4 h-4">
+                            <span>I don't play ranked (Casual)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- LoL -->
+                <div class="border-2 border-gray-800 p-5 relative hover:shadow-[4px_4px_0px_0px_rgba(59,130,246,1)] transition-all duration-200">
+                    <label class="flex items-center space-x-3 cursor-pointer mb-4">
+                        <input type="checkbox" id="lol" class="med-checkbox transform scale-125">
+                        <span class="font-black text-xl tracking-tight">LEAGUE OF LEGENDS</span>
+                    </label>
+                    <div id="lol-details" class="hidden pl-4 space-y-4 border-l-4 border-blue-500 ml-2">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="text" id="lol-ign" class="med-input font-bold uppercase placeholder-gray-400" placeholder="Summoner Name...">
+                            <select id="lol-rank" class="med-input font-bold uppercase cursor-pointer">
+                                <option value="none">-- Select Rank --</option>
+                                <option value="low">Iron / Bronze</option>
+                                <option value="mid">Silver / Gold</option>
+                                <option value="high">Platinum / Diamond</option>
+                                <option value="top">Master / Challenger</option>
+                            </select>
+                        </div>
+                        <label class="flex items-center space-x-2 font-bold text-xs uppercase tracking-wide text-gray-600">
+                            <input type="checkbox" id="lol-casual" class="med-checkbox w-4 h-4">
+                            <span>I only play ARAM/Norms</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Val -->
+                <div class="border-2 border-gray-800 p-5 relative hover:shadow-[4px_4px_0px_0px_rgba(236,72,153,1)] transition-all duration-200">
+                    <label class="flex items-center space-x-3 cursor-pointer mb-4">
+                        <input type="checkbox" id="val" class="med-checkbox transform scale-125">
+                        <span class="font-black text-xl tracking-tight">VALORANT</span>
+                    </label>
+                    <div id="val-details" class="hidden pl-4 space-y-4 border-l-4 border-pink-500 ml-2">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="text" id="val-ign" class="med-input font-bold uppercase placeholder-gray-400" placeholder="Riot ID...">
+                            <select id="val-rank" class="med-input font-bold uppercase cursor-pointer">
+                                <option value="none">-- Select Rank --</option>
+                                <option value="low">Iron / Bronze</option>
+                                <option value="mid">Silver / Gold</option>
+                                <option value="high">Platinum / Ascendant</option>
+                                <option value="top">Immortal / Radiant</option>
+                            </select>
+                        </div>
+                        <label class="flex items-center space-x-2 font-bold text-xs uppercase tracking-wide text-gray-600">
+                            <input type="checkbox" id="val-casual" class="med-checkbox w-4 h-4">
+                            <span>Unrated Only</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- CS -->
+                <div class="border-2 border-gray-800 p-5 relative hover:shadow-[4px_4px_0px_0px_rgba(234,179,8,1)] transition-all duration-200">
+                    <label class="flex items-center space-x-3 cursor-pointer mb-4">
+                        <input type="checkbox" id="cs" class="med-checkbox transform scale-125">
+                        <span class="font-black text-xl tracking-tight">COUNTER-STRIKE</span>
+                    </label>
+                    <div id="cs-details" class="hidden pl-4 space-y-4 border-l-4 border-yellow-500 ml-2">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="text" id="cs-ign" class="med-input font-bold uppercase placeholder-gray-400" placeholder="Steam Alias...">
+                            <select id="cs-rank" class="med-input font-bold uppercase cursor-pointer">
+                                <option value="none">-- Select Rank --</option>
+                                <option value="low">Silver / < 5k</option>
+                                <option value="mid">Gold Nova / 5k-10k</option>
+                                <option value="high">MG / LE / 10k-20k</option>
+                                <option value="top">Global / 20k+</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label class="flex items-center space-x-2 font-bold text-xs uppercase tracking-wide text-gray-600">
+                                <input type="checkbox" id="cs-casual" class="med-checkbox w-4 h-4">
+                                <span>I only surf/bhop</span>
+                            </label>
+                            <label class="flex items-center space-x-2 font-bold text-xs uppercase tracking-wide text-gray-600">
+                                <input type="checkbox" id="cs-skins" class="med-checkbox w-4 h-4">
+                                <span>I Collect Skins (Financial Risk)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Singleplayer Games -->
+                <div class="border-2 border-gray-800 p-5 relative hover:shadow-[4px_4px_0px_0px_rgba(168,85,247,1)] transition-all duration-200">
+                    <label class="flex items-center space-x-3 cursor-pointer mb-4">
+                        <input type="checkbox" id="sp" class="med-checkbox transform scale-125">
+                        <span class="font-black text-xl tracking-tight">SINGLEPLAYER TITLES</span>
+                    </label>
+                    <div id="sp-details" class="hidden pl-4 mt-3 space-y-4 border-l-4 border-purple-500 ml-2">
+                        <select id="sp-select" class="med-input w-full bg-transparent font-bold uppercase cursor-pointer text-lg">
+                            <option value="">-- Select Primary Game --</option>
+                            <option value="elden">Elden Ring / Soulsborne</option>
+                            <option value="bg3">Baldur's Gate 3</option>
+                            <option value="skyrim">Skyrim / Fallout</option>
+                            <option value="cyberpunk">Cyberpunk 2077</option>
+                            <option value="stardew">Stardew Valley / Animal Crossing</option>
+                            <option value="minecraft">Minecraft (Creative)</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <input type="text" id="sp-other" class="med-input hidden font-bold mt-2 uppercase placeholder-gray-400" placeholder="Specify Game Title...">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GENERATE BUTTON -->
+        <div class="flex justify-center pb-8">
+            <button id="submitBtn" class="submit-btn w-full md:w-auto text-xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] border-2 border-gray-800 hover:translate-y-1 hover:shadow-none transition-all active:bg-gray-800 active:text-white bg-white text-gray-900 font-black tracking-widest py-4 px-8">
+                <i class="fas fa-file-medical-alt mr-3"></i> GENERATE DIAGNOSIS
+            </button>
+        </div>
+    </div>
+
+    <!-- PRESCRIPTION PAGE (Hidden by default) -->
+    <div id="prescription-page" class="hidden fixed inset-0 bg-gray-900 z-50 overflow-y-auto p-4">
+        <div class="max-w-4xl mx-auto bg-[#f8f5f2] shadow-2xl border-2 border-gray-400 min-h-screen relative p-8 md:p-12" style="background-image: url('https://www.transparenttextures.com/patterns/paper.png');">
+            
+            <!-- Watermark -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5">
+                <i class="fas fa-biohazard text-[40rem]"></i>
+            </div>
+
+            <!-- Rx Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end border-b-4 border-gray-900 pb-6 mb-8 relative z-10">
+                <div class="flex items-center gap-4">
+                    <div class="border-4 border-gray-900 p-3">
+                        <i class="fas fa-hospital-user text-5xl text-gray-900"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-4xl md:text-6xl font-black header-font leading-none tracking-tighter">PSYCHIATRIC<br>EVALUATION</h1>
+                        <p class="text-sm font-bold uppercase tracking-[0.3em] mt-2">Dept. of Terminal Online Behavior</p>
+                    </div>
+                </div>
+                <div class="text-right mt-4 md:mt-0">
+                    <p class="font-bold uppercase tracking-widest text-xs text-gray-500">Attending Physician</p>
+                    <p class="font-black text-xl uppercase">Dr. Crypt1c, M.D.</p>
+                    <div class="handwritten text-red-600 text-lg mt-1 transform -rotate-3">"Do not ignore this."</div>
+                </div>
+            </div>
+
+            <!-- Patient Info Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 mb-10 border-b-2 border-gray-300 pb-8 relative z-10">
+                <div>
+                    <p class="text-xs font-bold uppercase text-gray-500 mb-1">Subject Identity</p>
+                    <p id="rx-identity" class="text-2xl font-mono font-bold bg-gray-200 p-2 border-b-2 border-gray-400">UNKNOWN</p>
+                </div>
+                <div>
+                    <p class="text-xs font-bold uppercase text-gray-500 mb-1">Biological Status</p>
+                    <p id="rx-age" class="text-2xl font-mono font-bold bg-gray-200 p-2 border-b-2 border-gray-400">UNKNOWN</p>
+                </div>
+            </div>
+
+            <!-- Vitals Section -->
+            <div class="mb-10 relative z-10">
+                <h3 class="text-lg font-black uppercase border-b-4 border-gray-900 mb-4 inline-block">I. Current Vitals</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white border-2 border-gray-800 p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                        <p class="text-xs font-bold uppercase text-gray-500">Salt Levels</p>
+                        <p id="vital-salt" class="text-xl font-bold text-red-600">NORMAL</p>
+                    </div>
+                    <div class="bg-white border-2 border-gray-800 p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                        <p class="text-xs font-bold uppercase text-gray-500">Grass Exposure</p>
+                        <p id="vital-grass" class="text-xl font-bold text-green-600">SUFFICIENT</p>
+                    </div>
+                    <div class="bg-white border-2 border-gray-800 p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                        <p class="text-xs font-bold uppercase text-gray-500">Maiden Status</p>
+                        <p id="vital-maidens" class="text-xl font-bold text-blue-600">ACQUIRED</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clinical Notes -->
+            <div class="mb-10 relative z-10">
+                <h3 class="text-lg font-black uppercase border-b-4 border-gray-900 mb-4 inline-block">II. Clinical Observations</h3>
+                <div class="bg-white border-2 border-gray-300 p-6 min-h-[200px]" style="background-image: radial-gradient(#e5e7eb 1px, transparent 1px); background-size: 20px 20px;">
+                    <div id="rx-content" class="space-y-4 font-mono text-sm md:text-base leading-relaxed">
+                        <!-- Dynamic Content -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Treatment Plan -->
+            <div class="mb-12 relative z-10">
+                <h3 class="text-lg font-black uppercase border-b-4 border-gray-900 mb-4 inline-block">III. Recommended Treatment</h3>
+                <ul id="rx-treatment" class="list-disc list-inside font-bold text-red-700 font-mono text-lg space-y-2">
+                    <!-- Treatments -->
+                </ul>
+            </div>
+
+            <!-- Final Diagnosis -->
+            <div class="border-8 border-double border-gray-900 p-8 relative mt-auto mb-16 bg-gray-100 z-10">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div class="flex-1 text-center md:text-left">
+                        <p class="text-xs uppercase tracking-[0.5em] font-black mb-4">FINAL DETERMINATION</p>
+                        <h2 id="rx-diagnosis" class="text-4xl md:text-6xl font-black header-font text-red-700 tracking-tighter uppercase transform scale-y-110">CRITICAL FAILURE</h2>
+                    </div>
+                    
+                    <!-- Stamp Area -->
+                    <div class="relative w-48 h-48 flex-shrink-0 border-4 border-dashed border-gray-400 flex items-center justify-center">
+                        <p class="text-gray-400 text-xs font-bold uppercase tracking-widest absolute top-2 w-full text-center">Official Seal</p>
+                        <div id="rx-stamp" class="absolute inset-0 flex items-center justify-center opacity-0 pointer-events-none z-50"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="flex justify-between items-center mt-12 relative z-10 border-t-2 border-gray-400 pt-4">
+                <div class="text-xs text-gray-500">
+                    <p>Form 7B-Rev2 // Dept. Behavioral Health</p>
+                    <p>Not valid for legal use. Go outside.</p>
+                </div>
+                <div class="text-center">
+                    <div class="handwritten text-4xl mb-2 transform -rotate-6 text-blue-900">Dr. Crypt1c</div>
+                    <p class="text-xs uppercase mt-1 font-bold">Authorized Signature</p>
+                </div>
+            </div>
+
+            <!-- Data Sale Disclaimer -->
+            <div class="mt-6 text-center relative z-10 opacity-50 hover:opacity-100 transition-opacity duration-300">
+                <p class="text-[0.6rem] font-mono text-gray-400 uppercase tracking-widest">
+                    * CONFIDENTIALITY NOTICE: JUST KIDDING. THIS DATA IS BEING SOLD TO ADVERTISERS AS WE SPEAK. THANKS, CHUMP. XD
+                </p>
+            </div>
+
+            <!-- Buttons -->
+            <div class="fixed bottom-8 right-8 flex gap-4 no-print z-50">
+                <button onclick="window.print()" class="bg-gray-800 text-white px-6 py-3 font-bold uppercase shadow-lg hover:bg-black transition-all">
+                    <i class="fas fa-print mr-2"></i> Print Report
+                </button>
+                <button onclick="location.reload()" class="bg-red-600 text-white px-6 py-3 font-bold uppercase shadow-lg hover:bg-red-700 transition-all">
+                    <i class="fas fa-redo mr-2"></i> New Patient
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SELECTORS ---
+        const formPage = document.getElementById('intake-form');
+        const rxPage = document.getElementById('prescription-page');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        // Demographics
+        const patientNameInput = document.getElementById('patientName');
+        const ageSelect = document.getElementById('age');
+        const maritalSelect = document.getElementById('marital');
+        const professionSelect = document.getElementById('profession'); 
+        const genderRadios = document.getElementsByName('gender');
+        const genderOther = document.getElementById('gender-other');
+        const otherGenderOptions = document.getElementById('other-gender-options');
+
+        // Traits
+        const stable = document.getElementById('stable');
+        const notRacist = document.getElementById('notRacist');
+        const grass = document.getElementById('grass');
+        const hygiene = document.getElementById('hygiene');
+        const sleep = document.getElementById('sleep');
+        const sports = document.getElementById('sports');
+        const sportsOptions = document.getElementById('sports-options');
+
+        // Games
+        const r6 = document.getElementById('r6');
+        const lol = document.getElementById('lol');
+        const val = document.getElementById('val');
+        const cs = document.getElementById('cs');
+        const csSkins = document.getElementById('cs-skins');
+        
+        // Singleplayer
+        const sp = document.getElementById('sp');
+        const spDetails = document.getElementById('sp-details');
+        const spSelect = document.getElementById('sp-select');
+        const spOther = document.getElementById('sp-other');
+
+        const games = {
+            r6: { toggle: r6, details: document.getElementById('r6-details'), ign: document.getElementById('r6-ign'), rank: document.getElementById('r6-rank'), casual: document.getElementById('r6-casual') },
+            lol: { toggle: lol, details: document.getElementById('lol-details'), ign: document.getElementById('lol-ign'), rank: document.getElementById('lol-rank'), casual: document.getElementById('lol-casual') },
+            val: { toggle: val, details: document.getElementById('val-details'), ign: document.getElementById('val-ign'), rank: document.getElementById('val-rank'), casual: document.getElementById('val-casual') },
+            cs: { toggle: cs, details: document.getElementById('cs-details'), ign: document.getElementById('cs-ign'), rank: document.getElementById('cs-rank'), casual: document.getElementById('cs-casual') }
+        };
+
+        const goodTraits = [stable, notRacist, grass, hygiene, sleep, sports];
+
+        // --- DATABASE OF ROASTS ---
+        const lowRankRoasts = [
+            "Observation: Hands incompatible with mouse/keyboard.",
+            "Patient appears to play with monitor turned off.",
+            "Reaction time rivals that of a tectonic plate.",
+            "Skill floor located. Patient is digging beneath it.",
+            "Mechanically gifted, if the goal is to miss."
+        ];
+
+        const highRankRoasts = [
+            "Rank correlates with severe Vitamin D deficiency.",
+            "Patient allergic to sunlight. Skin translucent.",
+            "Career traded for virtual points. Value: $0.",
+            "Protection Level: Absolute. Virginity secure.",
+            "Patient communicates primarily in grunts/callouts."
+        ];
+
+        const legendQuotes = {
+            'khazababa': { 
+                diag: "NON-COMPLIANT SPECIMEN", 
+                sub: "Subject 'KhazaBABA' exhibits behavior incompatible with civilized society. Toxicity levels critical. Immediate quarantine required.", 
+                stamp: "CONDEMNED" 
+            },
+            'shroud': { diag: "HUMAN AIMBOT", stamp: "AIMBOT", sub: "Subject possesses mechanical skills exceeding biological limits." },
+            'faker': { diag: "DEMON KING", stamp: "GOAT", sub: "Subject movement defies physics. Check bank account for missing millions." }
+        };
+
+        // --- LISTENERS ---
+        Object.values(games).forEach(game => {
+            game.toggle.addEventListener('change', () => game.details.classList.toggle('hidden', !game.toggle.checked));
+            game.casual.addEventListener('change', () => game.rank.disabled = game.casual.checked);
+        });
+
+        sports.addEventListener('change', () => sportsOptions.classList.toggle('hidden', !sports.checked));
+        sp.addEventListener('change', () => spDetails.classList.toggle('hidden', !sp.checked));
+        spSelect.addEventListener('change', () => spOther.classList.toggle('hidden', spSelect.value !== 'other'));
+
+        Array.from(genderRadios).forEach(radio => {
+            radio.addEventListener('change', () => {
+                otherGenderOptions.classList.toggle('hidden', !genderOther.checked);
+            });
+        });
+
+        // SUBMIT
+        submitBtn.addEventListener('click', () => {
+            window.scrollTo(0,0);
+            formPage.style.opacity = '0';
+            setTimeout(() => {
+                formPage.classList.add('hidden');
+                rxPage.classList.remove('hidden');
+                generatePrescription();
+            }, 500);
+        });
+
+        function getRandomRoast(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function generatePrescription() {
+            const activeGames = Object.values(games).filter(g => g.toggle.checked);
+            let observations = [];
+            let treatments = [];
+            let severity = 0;
+
+            // --- VITALS CALCULATOR ---
+            let saltLevel = "STABLE";
+            let grassLevel = "NORMAL";
+            let maidenStatus = "PRESENT";
+            let vitalColorSalt = "text-green-600";
+            let vitalColorGrass = "text-green-600";
+            let vitalColorMaiden = "text-blue-600";
+
+            // Check if ANY games (MP or SP) are selected
+            const hasGames = activeGames.length > 0 || sp.checked;
+
+            if (lol.checked || r6.checked) { saltLevel = "CRITICAL (HYPERTENSIVE)"; vitalColorSalt = "text-red-600"; severity += 1; }
+            if (activeGames.length >= 2) { saltLevel = "LETHAL"; vitalColorSalt = "text-red-800 animate-pulse"; severity += 2; }
+            
+            if (hasGames && !grass.checked) { grassLevel = "NON-EXISTENT"; vitalColorGrass = "text-red-600"; }
+            const hasHighRank = activeGames.some(g => !g.casual.checked && (g.rank.value === "top" || g.rank.value === "high"));
+            if (hasHighRank) { grassLevel = "NEGATIVE"; vitalColorGrass = "text-purple-600"; severity += 2; }
+
+            if (val.checked || lol.checked || spSelect.value === 'bg3') { maidenStatus = "MAIDENLESS"; vitalColorMaiden = "text-red-600 font-black"; }
+            if (maritalSelect.value === 'married') { maidenStatus = "SECURED (MIRACLE)"; vitalColorMaiden = "text-green-600"; }
+            
+            document.getElementById('vital-salt').innerText = saltLevel;
+            document.getElementById('vital-salt').className = `text-xl font-bold ${vitalColorSalt}`;
+            document.getElementById('vital-grass').innerText = grassLevel;
+            document.getElementById('vital-grass').className = `text-xl font-bold ${vitalColorGrass}`;
+            document.getElementById('vital-maidens').innerText = maidenStatus;
+            document.getElementById('vital-maidens').className = `text-xl font-bold ${vitalColorMaiden}`;
+
+
+            // --- DEMOGRAPHICS ---
+            let identity = "Subject #7B-UNKNOWN";
+            let displayAge = "Unknown";
+            const ageVal = ageSelect.value;
+            const maritalVal = maritalSelect.value;
+            const jobVal = professionSelect.value;
+            const enteredName = patientNameInput.value.trim();
+            let archetype = "UNKNOWN";
+            
+            // Age
+            if(ageVal === 'squeaker') { displayAge = "12 (Mental Age: 6)"; observations.push("• Patient is a 'Squeaker'. Auditory hazard warning issued."); }
+            else if(ageVal === 'teen') { displayAge = "Zoomer (Brainrot Positive)"; observations.push("• Patient communicates exclusively in slang."); }
+            else if(ageVal === 'prime') { displayAge = "Washed Up (20-29)"; observations.push("• Patient reflexes deteriorating. Back pain reported."); }
+            else if(ageVal === 'boomer') { displayAge = "Geriatric (30+)"; observations.push("• Patient is Ancient. Reaction time > 500ms."); }
+            else if (!ageVal) { observations.push("• Age not disclosed (Suspect is likely a minor or 40+)."); }
+
+            // Marital
+            if (maritalVal === 'single') {
+                if (hasHighRank) observations.push("<span class='text-blue-600 font-bold'>-> EQ: Single + High Rank = 'Wizard' Status Confirmed.</span>");
+                if (val.checked) observations.push("<span class='text-rose-600 font-bold'>-> EQ: Single + Valorant = E-Dating Risk Maximum.</span>");
+            } else if (maritalVal === 'married') {
+                if (hasHighRank) observations.push("<span class='text-red-700 font-bold'>-> EQ: Married + High Rank = Spousal Neglect Syndrome.</span>");
+                if (r6.checked) observations.push("<span class='text-orange-600 font-bold'>-> EQ: Married + Siege = Marriage Stress Test.</span>");
+            } else if (maritalVal === 'ai') {
+                observations.push("<span class='text-indigo-600 font-bold'>-> EQ: Dating AI = Reality Failure. Touch Grass immediately.</span>");
+                severity += 3;
+            }
+
+            // Gender
+            let selectedGender = Array.from(genderRadios).find(r => r.checked)?.value;
+            if (selectedGender === 'male') {
+                archetype = "MALE SUBJECT";
+                if (activeGames.some(g => g.rank.value === 'low')) observations.push("<span class='text-orange-600 font-bold'>-> EQ: Male + Low Rank = Alpha Status Revoked.</span>");
+            } else if (selectedGender === 'female') {
+                archetype = "FEMALE SUBJECT";
+                if (hasHighRank) observations.push("<span class='text-purple-600 font-bold'>-> EQ: Female + High Rank = Boosting Allegations Probable.</span>");
+            } else if (selectedGender === 'other') {
+                archetype = "REDACTED";
+                const reasons = document.querySelectorAll('.gender-reason:checked');
+                reasons.forEach(r => {
+                    if(r.value === 'pussy') { observations.push("• Patient admits to cowardice."); severity+=1; archetype += " (COWARD)"; }
+                    if(r.value === 'psyop') { observations.push("• Patient is a Psyop. Monitor internet traffic."); archetype += " (FED)"; }
+                    if(r.value === 'glitch') { observations.push("• Patient identifies as a glitch. Verify integrity."); archetype += " (ERROR)"; }
+                });
+            } else {
+                archetype = "GENDER UNKNOWN";
+                observations.push("• Patient gender not disclosed. Pronouns presumed: They/Them/Gamer.");
+            }
+
+            let finalName = enteredName ? enteredName.toUpperCase() : "LAZY INVALID";
+            if (!enteredName) observations.push("• Patient failed to enter name. Intelligence check: FAILED.");
+            
+            document.getElementById('rx-identity').innerText = `${finalName} // ${archetype}`;
+            document.getElementById('rx-age').innerText = displayAge;
+
+            // 0. PRE-CALCULATION
+            const igns = activeGames.map(g => g.ign.value.trim()).filter(val => val !== "");
+            const uniqueIgnCount = new Set(igns).size;
+            const hasSameIgn = activeGames.length > 1 && igns.length === activeGames.length && uniqueIgnCount === 1;
+            const hasLowRank = activeGames.some(g => !g.casual.checked && g.rank.value === "low");
+
+            // --- OBSERVATIONS ---
+            
+            // ROAST INJECTION
+            if (hasSameIgn) {
+                observations.push(`<span class='text-purple-600 font-bold'>!! IDENTITY FIXATION: Subject uses identical alias ("${igns[0]}") across realities. Streamer delusion likely.</span>`);
+            }
+            
+            // Profession Logic
+            if (jobVal === 'employed' && hasHighRank) {
+                observations.push("<span class='text-red-700 font-bold'>-> EQ: Employed + High Rank = Quiet Quitting. Playing on company time.</span>");
+            } else if (jobVal === 'student' && hasHighRank) {
+                observations.push("<span class='text-orange-600 font-bold'>-> EQ: Student + High Rank = Academic Probation Imminent.</span>");
+            } else if (jobVal === 'streamer') {
+                if (hasLowRank) observations.push("<span class='text-purple-600 font-bold'>-> EQ: Streamer + Low Rank = Variety Streamer (Skill Issue).</span>");
+                else observations.push("• Patient believes they will 'make it big'. Delusional.");
+            } else if (jobVal === 'crypto' && csSkins.checked) {
+                observations.push("<span class='text-green-700 font-black'>-> EQ: Crypto + Skins = FINANCIAL RUIN SPEEDRUN.</span>");
+                severity += 3;
+            } else if (jobVal === 'unemployed' && hasHighRank) {
+                observations.push("• Unemployed + High Rank: Expected Outcome. System functioning normally.");
+            } else if (jobVal === 'freelancer') {
+                observations.push("• Patient claims to be a 'Freelancer'. Translation: Unemployed with a website.");
+                if (activeGames.length > 0) {
+                     observations.push("<span class='text-purple-600 font-bold'>-> EQ: Freelancer + Gaming = Deadline Hallucinations.</span>");
+                }
+            }
+
+            if (stable.checked) observations.push("• Claims mental stability (Likely False).");
+            
+            // Interaction Equations
+            if (stable.checked && (r6.checked || lol.checked)) {
+                observations.push("<span class='text-red-600 font-bold'>-> CONTRADICTION: Stability + Toxic Game = Masochism.</span>");
+                treatments.push("Psychiatric Hold (72 Hours)");
+                severity += 2;
+            }
+            if (hygiene.checked && (lol.checked || activeGames.length >= 2)) {
+                observations.push("<span class='text-red-600 font-bold'>-> ANOMALY: Hygiene + League = Impossible. Check senses.</span>");
+            }
+            if (grass.checked && (val.checked || r6.checked)) {
+                 observations.push("<span class='text-red-600 font-bold'>-> DELUSION: Grass + Valorant = Hallucination.</span>");
+            }
+            if (cs.checked && csSkins.checked) {
+                observations.push("<span class='text-green-700 font-bold'>-> FINANCIAL: Skins > Rent. Poverty Imminent.</span>");
+                treatments.push("Seize Credit Cards");
+                severity += 2;
+            }
+
+            // Minecraft Check
+            if (spSelect.value === 'minecraft' && ageVal === 'boomer') {
+                observations.push("<span class='text-red-700 font-black bg-yellow-200 p-1'>-> ALERT: 30+ + Minecraft = FBI WATCHLIST ADDED.</span>");
+                observations.push("<span class='text-red-600 font-bold'>&nbsp;&nbsp;&nbsp;&nbsp;-> ALERT: Why are you hanging around the village library?</span>");
+                observations.push("<span class='text-red-600 italic'>&nbsp;&nbsp;&nbsp;&nbsp;-> Note: Hard drive search initiated. You are definitely on a watchlist.</span>");
+                treatments.push("Hard Drive Forensic Analysis");
+                severity += 5;
+            }
+
+            if (hasLowRank) {
+                observations.push(`<span class='text-orange-600 italic'>-> LOW RANK ANALYSIS: ${getRandomRoast(lowRankRoasts)}</span>`);
+            }
+            if (hasHighRank) {
+                observations.push(`<span class='text-red-800 italic'>-> TOP RANK ANALYSIS: ${getRandomRoast(highRankRoasts)}</span>`);
+            }
+
+            // --- FINAL DIAGNOSIS & TREATMENTS ---
+            const normIgns = igns.map(i => i.replace(/\s+/g, '').toLowerCase());
+            const normPatientName = enteredName.replace(/\s+/g, '').toLowerCase();
+            
+            let legend = null;
+            
+            // Check Patient Name First
+            if (legendQuotes[normPatientName]) {
+                legend = legendQuotes[normPatientName];
+            } else {
+                // Check IGNS
+                normIgns.forEach(ign => { if(legendQuotes[ign]) legend = legendQuotes[ign]; });
+            }
+
+            let finalDiag = "";
+            let finalStamp = "";
+            let color = "text-red-700";
+
+            // Base Stamp Classes
+            let baseStampClasses = "stamp-animate absolute inset-0 m-auto flex items-center justify-center text-center leading-tight shadow-xl backdrop-blur-sm z-50 text-3xl font-black uppercase p-2 w-full h-full";
+
+            if (legend) {
+                // Handle Array for KhazaBABA
+                if (Array.isArray(legend)) {
+                    const randomPick = legend[Math.floor(Math.random() * legend.length)];
+                    finalDiag = randomPick.diag;
+                    finalStamp = randomPick.stamp;
+                    observations.push(`<br><span class='text-amber-600 font-bold border-t-2 border-amber-600 pt-2 block text-lg'>-> LEGENDARY STATUS CONFIRMED: ${randomPick.sub}</span>`);
+                } else {
+                    finalDiag = legend.diag;
+                    finalStamp = legend.stamp;
+                    observations.push(`<br><span class='text-amber-600 font-bold border-t-2 border-amber-600 pt-2 block text-lg'>-> LEGENDARY STATUS CONFIRMED: ${legend.sub}</span>`);
+                }
+                color = "text-amber-600";
+                treatments = ["None Required", "Continue Being Awesome", "Carry Us Pls"];
+            } 
+            // THE "NO GAMES" CHECK (FUNNY OVERRIDE)
+            else if (!hasGames) {
+                if (stable.checked && hygiene.checked && grass.checked && sleep.checked && notRacist.checked) {
+                     finalDiag = "TOO HEALTHY TO EXIST";
+                     finalStamp = "ALIEN";
+                     color = "text-green-500";
+                     observations.push("<span class='text-green-600 font-bold'>-> ANOMALY: Perfect scores in all categories. Subject is either a liar or a fed.</span>");
+                     treatments.push("Surveillance Required");
+                } else if (ageVal === 'teen' || ageVal === 'squeaker') {
+                     finalDiag = "CLOSETED IPAD KID";
+                     finalStamp = "CRINGE";
+                     color = "text-pink-500";
+                     observations.push("• Subject claims no PC/Console gaming. Probability of iPad addiction: 100%.");
+                     treatments.push("Subway Surfers Detox");
+                } else if (maritalVal === 'married') {
+                     finalDiag = "WIFE AGGRO SURVIVOR";
+                     finalStamp = "WHIPPED";
+                     color = "text-blue-500";
+                     observations.push("• Subject has been forced to quit gaming by spouse.");
+                     treatments.push("Blink twice if you need help");
+                } else {
+                     finalDiag = "NPC DEFAULT SETTINGS";
+                     finalStamp = "NORMIE";
+                     color = "text-gray-500";
+                     observations.push("• Subject displays alarming levels of normalcy.");
+                     observations.push("• No brainrot detected. Boring.");
+                     treatments.push("Install League of Legends (To build character)");
+                     treatments.push("Forced exposure to Brainrot");
+                }
+            }
+            // NORMAL GAME LOGIC
+            else if (severity >= 5) {
+                finalDiag = "TERMINAL BRAIN ROT";
+                finalStamp = "COOKED";
+                treatments.push("Delete System32 Immediately");
+                treatments.push("Forced Grass Interaction (Daily)");
+            } else if (severity >= 3) {
+                finalDiag = "CHRONIC GAMER SYNDROME";
+                finalStamp = "INFECTED";
+                treatments.push("Uninstall League of Legends");
+                treatments.push("Shower (Soap Required)");
+            } else if (activeGames.length > 0) {
+                finalDiag = "MILD GAMING ADDICTION";
+                finalStamp = "SICK";
+                treatments.push("Touch Grass (15 mins)");
+            } else if (sp.checked && activeGames.length === 0) {
+                finalDiag = "LONE WOLF SYNDROME";
+                finalStamp = "INTROVERT";
+                color = "text-purple-700";
+                treatments.push("Find Friends (Optional)");
+            } else {
+                finalDiag = "FUNCTIONAL HUMAN";
+                finalStamp = "CLEAN";
+                color = "text-green-700";
+                treatments = ["None. Patient is boringly normal."];
+            }
+
+            document.getElementById('rx-content').innerHTML = observations.join('<br>');
+            document.getElementById('rx-treatment').innerHTML = treatments.map(t => `<li>${t}</li>`).join('');
+            
+            document.getElementById('rx-diagnosis').innerText = finalDiag;
+            document.getElementById('rx-diagnosis').className = `text-4xl md:text-6xl font-black text-center header-font ${color} tracking-tighter uppercase transform scale-y-110`;
+            
+            const stampEl = document.getElementById('rx-stamp');
+            stampEl.innerHTML = finalStamp; // Changed from innerText to allow potential HTML if needed
+            
+            // Stamp Animation
+            stampEl.classList.remove('stamp-animate');
+            void stampEl.offsetWidth; // trigger reflow
+            stampEl.classList.add('stamp-animate');
+
+            if(finalStamp === 'CLEAN' || finalStamp === 'ALIEN') stampEl.className = `${baseStampClasses} text-green-600 border-[8px] border-double border-green-600 opacity-0 rotate-[-12deg]`;
+            else if(finalStamp === 'CONDEMNED') stampEl.className = `${baseStampClasses} text-gray-900 border-[16px] border-double border-gray-900 opacity-0 rotate-[5deg] tracking-widest bg-gray-100/50`;
+            else if(finalStamp === 'LEGEND' || finalStamp === 'GOAT' || finalStamp === 'GODLIKE' || finalStamp === 'ADMIN' || finalStamp === 'PEX' || finalStamp === 'AIMBOT') stampEl.className = `${baseStampClasses} text-amber-500 border-[8px] border-double border-amber-500 opacity-0 shadow-[0_0_20px_rgba(245,158,11,0.5)] rotate-[-12deg]`;
+            else if (finalStamp === 'NORMIE') stampEl.className = `${baseStampClasses} text-gray-500 border-[8px] border-double border-gray-500 opacity-0 rotate-[-12deg]`;
+            else stampEl.className = `${baseStampClasses} text-red-600 border-[8px] border-double border-red-600 opacity-0 rotate-[-12deg]`;
+        }
+    </script>
+</body>
+</html>
